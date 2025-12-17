@@ -1,1 +1,209 @@
-(()=>{var T=Object.create;var d=Object.defineProperty;var _=Object.getOwnPropertyDescriptor;var b=Object.getOwnPropertyNames;var x=Object.getPrototypeOf,U=Object.prototype.hasOwnProperty;var k=(e,o)=>()=>(o||e((o={exports:{}}).exports,o),o.exports),D=(e,o)=>{for(var n in o)d(e,n,{get:o[n],enumerable:!0})},f=(e,o,n,t)=>{if(o&&typeof o=="object"||typeof o=="function")for(let a of b(o))!U.call(e,a)&&a!==n&&d(e,a,{get:()=>o[a],enumerable:!(t=_(o,a))||t.enumerable});return e};var M=(e,o,n)=>(n=e!=null?T(x(e)):{},f(o||!e||!e.__esModule?d(n,"default",{value:e,enumerable:!0}):n,e)),v=e=>f(d({},"__esModule",{value:!0}),e);var h=(e,o,n)=>new Promise((t,a)=>{var g=r=>{try{c(n.next(r))}catch(l){a(l)}},C=r=>{try{c(n.throw(r))}catch(l){a(l)}},c=r=>r.done?t(r.value):Promise.resolve(r.value).then(g,C);c((n=n.apply(e,o)).next())});var y=k((G,m)=>{m.exports=shelter.solidWeb});var B={};D(B,{onUnload:()=>$});var i=M(y(),1);var{ui:{openModal:u,ModalRoot:w,ModalHeader:A,ModalBody:N,ModalConfirmFooter:O}}=shelter,{invoke:s,process:R,event:S}=window.__TAURI__,p=e=>(0,i.createComponent)(w,{get children(){return[(0,i.createComponent)(A,{get close(){return e.onCancel},get children(){return e.header}}),(0,i.createComponent)(N,{get children(){return e.body}}),(0,i.createComponent)(O,{get onConfirm(){return e.onConfirm},get onCancel(){return e.onCancel},get confirmText(){return e.confirmText},get cancelText(){return e.cancelText},get type(){return e.type}})]}}),W=()=>h(void 0,null,function*(){console.log("[Updater] Checking for updates...");let e=JSON.parse(yield s("read_config_file")),o=yield s("update_check"),n=()=>{s("do_update",{toUpdate:o})};if(console.log(`[Updater] Dorion things to update: ${o}`),!(e.update_notify!==void 0&&!e.update_notify)){if(o.includes("vencordorion")||o.includes("dorion")){if(e.autoupdate){if(o.includes("dorion")){u(t=>p({header:"Dorion Update",body:"A Dorion update has been fetched, and Dorion will restart momentarily.",confirmText:"Got it!",type:"neutral",onConfirm:()=>n(),onCancel:t.close}));return}n();return}u(t=>p({header:"Updates Available!",body:"There are Dorion updates available. Would you like to apply them? This notification can be disabled in Dorion Settings",confirmText:"Yes please!",cancelText:"Nope!",type:"neutral",onConfirm:()=>n(),onCancel:t.close}))}S.once("update_complete",()=>{u(t=>p({header:"Update Complete!",body:"The update has been applied! Please restart to apply the changes.",confirmText:"Okay!",type:"neutral",onConfirm:()=>R.relaunch(),onCancel:t.close}))})}}),$=()=>{};W();return v(B);})();
+(function(exports) {
+
+//#region rolldown:runtime
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJS = (cb, mod) => function() {
+	return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+		key = keys[i];
+		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
+			get: ((k) => from[k]).bind(null, key),
+			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+		});
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
+
+//#endregion
+
+//#region solid-js/web
+var require_web = __commonJS({ "solid-js/web"(exports, module) {
+	module.exports = shelter.solidWeb;
+} });
+
+//#endregion
+//#region api/dorion.ts
+var dorion_default = {
+	name: "Dorion",
+	invoke: (name, payload) => {
+		if (window.__TAURI__?.invoke) return window.__TAURI__.invoke(name, payload);
+else return window.__TAURI__.core.invoke(name, payload);
+	},
+	event: {
+		emit: (name, payload) => {
+			return window.__TAURI__.event.emit(name, payload);
+		},
+		listen: async (name, callback) => {
+			return window.__TAURI__.event.listen(name, callback);
+		}
+	},
+	app: { getVersion: () => {
+		return window.__TAURI__.app.getVersion();
+	} },
+	process: { relaunch: () => {
+		return window.__TAURI__.process.relaunch();
+	} },
+	apiWindow: { appWindow: { setFullscreen: (isFullscreen) => {
+		if (window.__TAURI__?.webviewWindow?.getCurrentWebviewWindow) return window.__TAURI__.webviewWindow.getCurrentWebviewWindow().setFullscreen(isFullscreen);
+else return window.__TAURI__.window.appWindow.setFullscreen(isFullscreen);
+	} } }
+};
+
+//#endregion
+//#region api/flooed.ts
+var flooed_default = {
+	name: "Flooed",
+	invoke: (name, payload) => {
+		return window.Flooed.invoke(name, payload);
+	},
+	event: {
+		emit: () => {},
+		listen: async () => {}
+	},
+	app: { getVersion: () => {
+		return window.Flooed.version;
+	} },
+	process: { relaunch: () => {
+		return window.Flooed.invoke("relaunch");
+	} },
+	apiWindow: { appWindow: { setFullscreen: (isFullscreen) => {
+		return window.Flooed.invoke("set_fullscreen", isFullscreen);
+	} } }
+};
+
+//#endregion
+//#region api/none.ts
+var none_default = {
+	name: "Unknown",
+	invoke: async () => {},
+	event: {
+		emit: () => {},
+		listen: async () => {}
+	},
+	app: { getVersion: () => "0.0.0" },
+	process: { relaunch: () => {} },
+	apiWindow: { appWindow: { setFullscreen: () => {} } }
+};
+
+//#endregion
+//#region api/api.ts
+let backendName = "None";
+if (window.Dorion) backendName = "Dorion";
+else if (window.Flooed) backendName = "Flooed";
+let backendObj;
+switch (backendName) {
+	case "Dorion":
+		backendObj = dorion_default;
+		break;
+	case "Flooed":
+		backendObj = flooed_default;
+		break;
+	default:
+		backendObj = none_default;
+		break;
+}
+const api = window[backendName];
+const appName = backendObj.name;
+const invoke = backendObj.invoke;
+const event = backendObj.event;
+const app = backendObj.app;
+const process = backendObj.process;
+const apiWindow = backendObj.apiWindow;
+
+//#endregion
+//#region plugins/dorion-updater/index.tsx
+var import_web = __toESM(require_web(), 1);
+const { ui: { openModal, ModalRoot, ModalHeader, ModalBody, ModalConfirmFooter } } = shelter;
+const confirmModal = (props) => (0, import_web.createComponent)(ModalRoot, { get children() {
+	return [
+		(0, import_web.createComponent)(ModalHeader, {
+			get close() {
+				return props.onCancel;
+			},
+			get children() {
+				return props.header;
+			}
+		}),
+		(0, import_web.createComponent)(ModalBody, { get children() {
+			return props.body;
+		} }),
+		(0, import_web.createComponent)(ModalConfirmFooter, {
+			get onConfirm() {
+				return props.onConfirm;
+			},
+			get onCancel() {
+				return props.onCancel;
+			},
+			get confirmText() {
+				return props.confirmText;
+			},
+			get cancelText() {
+				return props.cancelText;
+			},
+			get type() {
+				return props.type;
+			}
+		})
+	];
+} });
+const load = async () => {
+	console.log("[Updater] Checking for updates...");
+	const config = JSON.parse(await invoke("read_config_file"));
+	const updateCheck = await invoke("update_check");
+	const doUpdate = () => {
+		invoke("do_update", { toUpdate: updateCheck });
+	};
+	console.log(`[Updater] ${appName} things to update: ${updateCheck}`);
+	if (config.update_notify !== undefined && !config.update_notify) return;
+	if (updateCheck.includes("dorion")) {
+		if (config.autoupdate) {
+			openModal((props) => confirmModal({
+				header: `${appName} Update`,
+				body: `A ${appName} update has been fetched, and ${appName} will restart momentarily.`,
+				confirmText: "Got it!",
+				type: "neutral",
+				onConfirm: () => doUpdate(),
+				onCancel: props.close
+			}));
+			doUpdate();
+			return;
+		}
+		openModal((props) => confirmModal({
+			header: "Updates Available!",
+			body: `There are ${appName} updates available. Would you like to apply them? This notification can be disabled in ${appName} Settings`,
+			confirmText: "Yes please!",
+			cancelText: "Nope!",
+			type: "neutral",
+			onConfirm: () => doUpdate(),
+			onCancel: props.close
+		}));
+	}
+	event.once("update_complete", () => {
+		openModal((props) => confirmModal({
+			header: "Update Complete!",
+			body: "The update has been applied! Please restart to apply the changes.",
+			confirmText: "Okay!",
+			type: "neutral",
+			onConfirm: () => process.relaunch(),
+			onCancel: props.close
+		}));
+	});
+};
+const onUnload = () => {};
+load();
+
+//#endregion
+exports.onUnload = onUnload
+return exports;
+})({});
